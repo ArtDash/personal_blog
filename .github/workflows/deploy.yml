@@ -2,7 +2,9 @@ name: Deploy Quartz site to GitHub Pages
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,23 +23,45 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Check out Quartz
+        uses: actions/checkout@v7
+        with:
+          repository: jackyzha0/quartz
+          ref: v5.5.0
+          path: .quartz-engine
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .github/.nvmrc
           cache: npm
-      - run: npm ci
-      - name: Prepare site and local plugins
-        id: prepare
-        run: npm run quartz:prepare
-      - uses: quartz-community/action@v1
+          cache-dependency-path: .quartz-engine/package-lock.json
+      - name: Install Quartz
+        working-directory: .quartz-engine
+        run: npm ci
+      - name: Connect site files
+        working-directory: .quartz-engine
+        run: |
+          ln -s ../quartz.config.yaml quartz.config.yaml
+          if [ -f ../quartz/styles/custom.scss ]; then
+            cp ../quartz/styles/custom.scss quartz/styles/custom.scss
+          fi
+          if [ -d ../quartz/static ]; then
+            cp -R ../quartz/static/. quartz/static/
+          fi
+      - name: Install Quartz plugins
+        working-directory: .quartz-engine
+        run: npm run quartz -- plugin install --from-config
+      - name: Build Quartz
+        working-directory: .quartz-engine
+        run: npm run quartz -- build --directory ../content
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
         with:
-          quartz-version: ${{ steps.prepare.outputs.version }}
-          directory: content
-          config: ${{ steps.prepare.outputs.config }}
-          upload-pages-artifact: ${{ github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch }}
+          path: .quartz-engine/public
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     environment:
       name: github-pages

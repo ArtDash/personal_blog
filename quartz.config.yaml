@@ -20,7 +20,7 @@ plugins:
     options:
       links:
         GitHub: https://github.com/ArtDash/personal_blog
-  - source: ./plugins/example-card
+  - source: ../plugins/example-card
     enabled: false
     layout:
       position: left

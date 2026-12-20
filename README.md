@@ -1,49 +1,73 @@
 # Personal Blog (Quartz 5)
 
-> “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally get clues as to what the world is and what might be important.” — Richard Hamming
+> “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally gets clues as to what the world is and what might be important.” — Richard Hamming
 
 Личный блог и digital garden на базе [Quartz 5](https://quartz.jzhao.xyz/). Заметки хранятся в Markdown, а GitHub Actions публикует статический сайт на GitHub Pages.
 
 ## Локальная работа
 
-Рекомендуется Node.js 24 (Quartz требует не ниже 22.22) и npm 10.9.2 или новее.
+### Первоначальная установка
+
+Из корня блога выполни:
 
 ```sh
+nvm install "$(cat .github/.nvmrc)"
+nvm use "$(cat .github/.nvmrc)"
+git clone --depth 1 --branch v5.5.0 https://github.com/jackyzha0/quartz.git .quartz-engine
+cd .quartz-engine
 npm ci
-npm run dev
+ln -s ../quartz.config.yaml quartz.config.yaml
+cp ../quartz/styles/custom.scss quartz/styles/custom.scss
+npm run quartz -- plugin install --from-config
 ```
 
-При первом запуске `dev` скачивает зафиксированную версию Quartz в `.quartz-engine/` и устанавливает зависимости. Сайт открывается на http://localhost:8080. Изменения в `content/` автоматически пересобираются.
+Quartz находится в локальной папке `.quartz-engine/`, версия Node.js указана в `.github/.nvmrc`. Движок читает конфигурацию блога через символическую ссылку. Собственные стили копируются в движок, чтобы SCSS-импорты разрешались относительно исходников Quartz. Служебный `quartz.lock.json`, содержащий в том числе локальные пути, создаётся внутри `.quartz-engine/`.
 
-Для разовой сборки в `public/` выполни `npm run build`. После изменений конфигурации, SCSS или исходников плагинов перезапусти `npm run dev`, чтобы применить их к предпросмотру.
+### Предпросмотр и сборка
+
+Из корня блога:
+
+```sh
+cd .quartz-engine
+cp ../quartz/styles/custom.scss quartz/styles/custom.scss
+npm run quartz -- build --serve --directory ../content
+```
+
+Сайт открывается на http://localhost:8080. Изменения в `content/` автоматически пересобираются.
+
+Для разовой сборки в `.quartz-engine/public/` используй ту же команду без `--serve`. После изменения собственных стилей скопируй SCSS снова перед запуском предпросмотра.
 
 ## Структура
 
 - `content/` — заметки Obsidian.
 - `quartz.config.yaml` — конфигурация сайта и расположение компонентов.
 - `quartz/styles/custom.scss` и `quartz/static/` — собственные стили и статические ресурсы.
-- `plugins/` — собственные TypeScript-плагины, каждый со своим `package.json` и `package-lock.json`.
-- `.quartz-engine/` и `.quartz-runtime/` — автоматически созданные локальные файлы, исключённые из Git.
+- `plugins/` — собственные TypeScript-плагины. Каждый плагин хранит свои `package.json` и `package-lock.json` внутри своей папки.
+- `.github/` — конфигурация Node.js и workflow публикации.
+
+`.quartz-engine/` — локальная установка, кеш, lockfile и результаты сборки, исключённые из Git. Если добавишь собственные статические ресурсы в `quartz/static/`, скопируй их в локальный движок (`cp -R ../quartz/static/. quartz/static/` из `.quartz-engine/`). CI делает это автоматически.
 
 ## Собственные плагины
 
-Папка `plugins/example-card/` содержит минимальный пример компонента. Чтобы показать его на сайте, поставь `enabled: true` у `./plugins/example-card` в `quartz.config.yaml` и запусти `npm run dev`.
+Папка `plugins/example-card/` содержит минимальный пример компонента. Чтобы показать его на сайте, поставь `enabled: true` у `../plugins/example-card` в `quartz.config.yaml`.
 
 ```yaml
 plugins:
-  - source: ./plugins/example-card
+  - source: ../plugins/example-card
     enabled: true
     layout:
       position: left
       priority: 40
 ```
 
-Новый плагин можно создать по образцу или на основе [шаблона Quartz](https://github.com/quartz-community/plugin-template). Плагину нужен `npm run build`: перед сборкой сайта скрипт установит его зависимости по lockfile и скомпилирует исходники. При создании пакета сначала сформируй его `package-lock.json` командой `npm install` в папке плагина. При необходимости пример проверяется командой `npm --prefix plugins/example-card run check` после установки его зависимостей.
+Quartz разрешает путь относительно папки движка. Из `.quartz-engine/` выполни:
 
-Пути к собственным плагинам в конфиге указываются относительно корня блога. `npm run quartz:prepare` формирует конфигурацию с абсолютными путями для конкретного окружения. GitHub Action использует её при сборке, поэтому плагины загружаются из текущего checkout блога, включая локально изменённые исходники при предпросмотре.
+```sh
+npm run quartz -- plugin install --from-config
+```
+
+При первоначальной установке Quartz подключит локальный пакет и соберёт его, если ещё нет `dist/`. Новые плагины можно создавать по образцу или с использованием [официального шаблона](https://github.com/quartz-community/plugin-template). После изменения исходников плагина собери его (`npm ci` при необходимости, затем `npm run build` внутри пакета) и перезапусти предпросмотр.
 
 ## Обновление движка и публикация
 
-Версия Quartz задаётся в `package.json` (`config.quartzVersion`). После её изменения локальная сборка загрузит эту же версию, которую использует GitHub Action. По умолчанию стандартные плагины поставляются с зафиксированной версией движка. Для внешних плагинов можно дополнительно хранить `quartz.lock.json` с их версиями; локальные пути генерируются заново при каждой сборке.
-
-Workflow `.github/workflows/deploy.yml` собирает сайт на GitHub Actions, а публикация на Pages выполняется при пуше в основную ветку. В настройках GitHub Pages источником должен быть выбран GitHub Actions.
+В CI версия Quartz указана в `.github/workflows/deploy.yml`, сейчас `v5.5.0`. При обновлении версии переключи локальный движок на тот же тег и переустанови его зависимости. Workflow запускает штатный Quartz CLI и публикует сайт на GitHub Pages при пуше в ветку `main`. В настройках GitHub Pages источником должен быть выбран GitHub Actions.
