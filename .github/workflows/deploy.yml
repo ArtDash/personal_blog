@@ -2,8 +2,8 @@ name: Deploy Quartz site to GitHub Pages
 
 on:
   push:
-    branches:
-      - v4
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,29 +11,33 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: quartz-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # Fetch all history for git info
-      - uses: actions/setup-node@v4
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-      - name: Install Dependencies
-        run: npm ci
-      - name: Build Quartz
-        run: npx quartz build
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare site and local plugins
+        id: prepare
+        run: npm run quartz:prepare
+      - uses: quartz-community/action@v1
         with:
-          path: public
+          quartz-version: ${{ steps.prepare.outputs.version }}
+          directory: content
+          config: ${{ steps.prepare.outputs.config }}
+          upload-pages-artifact: ${{ github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch }}
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
     needs: build
     environment:
       name: github-pages
@@ -42,4 +46,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
