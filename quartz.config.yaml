@@ -12,6 +12,27 @@ configuration:
       header: Schibsted Grotesk
       body: Source Sans Pro
       code: IBM Plex Mono
+    colors:
+      lightMode:
+        light: "#E3ECF6"
+        lightgray: "#C3D1DE"
+        gray: "#626884"
+        darkgray: "#2C2F40"
+        dark: "#141520"
+        secondary: "#464A63"
+        tertiary: "#141520"
+        highlight: rgba(163, 173, 188, 0.20)
+        textHighlight: "#C3D1DE"
+      darkMode:
+        light: "#141520"
+        lightgray: "#2C2F40"
+        gray: "#828AA0"
+        darkgray: "#C3D1DE"
+        dark: "#E3ECF6"
+        secondary: "#A3ADBC"
+        tertiary: "#FFFFFF"
+        highlight: rgba(70, 74, 99, 0.45)
+        textHighlight: "#464A63"
 
 plugins:
   - source: "@quartz-community/tag-list"
