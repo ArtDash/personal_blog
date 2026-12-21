@@ -1,0 +1,36 @@
+{
+  "name": "reading-progress",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./components": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "quartz": {
+    "name": "reading-progress",
+    "displayName": "Reading progress",
+    "description": "Article navigation.",
+    "category": [
+      "component"
+    ],
+    "quartzVersion": ">=5.5.0",
+    "components": {
+      "ReadingProgress": {
+        "name": "ReadingProgress",
+        "displayName": "Reading progress",
+        "description": "Tracks article reading progress.",
+        "version": "1.0.0",
+        "defaultPosition": "right",
+        "defaultPriority": 6
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc --allowJs --declaration --outDir dist --target es2022 --module esnext --skipLibCheck index.js"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -1,6 +1,6 @@
 ---
-title: Welcome to Quartz
+title: Георгий Белоусов
+enableToc: false
 ---
 
-This is a blank Quartz installation.
-See the [documentation](https://quartz.jzhao.xyz) for how to get started.
+Hello world!.

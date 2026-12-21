@@ -1,6 +1,6 @@
 extends: default
 configuration:
-  pageTitle: Belousov
+  pageTitle: blsv
   baseUrl: artdash.github.io/personal_blog
   locale: en-US
   ignorePatterns:
@@ -9,9 +9,9 @@ configuration:
     - .obsidian
   theme:
     typography:
-      header: Schibsted Grotesk
-      body: Source Sans Pro
-      code: IBM Plex Mono
+      header: IBM Plex Sans
+      body: IBM Plex Sans
+      code: Fira Code
     colors:
       lightMode:
         light: "#E3ECF6"
@@ -35,12 +35,30 @@ configuration:
         textHighlight: "#464A63"
 
 plugins:
+  - source: "@quartz-community/graph"
+    options:
+      localGraph:
+        showTags: false
+      globalGraph:
+        showTags: false
+  - source: "@quartz-community/backlinks"
+    enabled: false
+  - source: ../plugins/reading-progress
+    enabled: true
+    layout:
+      position: right
+      priority: 6
+  - source: "@quartz-community/table-of-contents"
+    options:
+      minEntries: 0
+    layout:
+      position: left
+      priority: 50
+      display: all
   - source: "@quartz-community/tag-list"
     enabled: true
   - source: "@quartz-community/footer"
-    options:
-      links:
-        GitHub: https://github.com/ArtDash/personal_blog
+    enabled: false
   - source: ../plugins/example-card
     enabled: false
     layout:

@@ -37,7 +37,9 @@ jobs:
           cache-dependency-path: .quartz-engine/package-lock.json
       - name: Install Quartz
         working-directory: .quartz-engine
-        run: npm ci
+        run: |
+          npm ci
+          npm install --no-save --ignore-scripts --no-audit --no-fund @quartz-community/graph@1.1.2
       - name: Connect site files
         working-directory: .quartz-engine
         run: |
