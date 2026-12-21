@@ -27,23 +27,3 @@ I use it to:
 * публиковать всё как статический сайт
 
 🔗 Документация оригинального проекта: https://quartz.jzhao.xyz/
-
-### Локальный просмотр
-
-Для первой установки из корня репозитория используй Node.js 24 и Quartz той же версии, что в GitHub Actions.
-
-```sh
-git clone --depth 1 --branch v5.5.0 https://github.com/jackyzha0/quartz.git .quartz-engine
-cd .quartz-engine
-npm ci
-npm install --no-save --ignore-scripts --no-audit --no-fund @quartz-community/graph@1.1.2
-ln -s ../quartz.config.yaml quartz.config.yaml
-npm run quartz -- plugin install --from-config
-```
-
-Для запуска из `.quartz-engine/` скопируй стили и открой [локальный блог](http://localhost:8080/personal_blog/). Префикс пути совпадает с GitHub Pages.
-
-```sh
-cp ../quartz/styles/custom.scss quartz/styles/custom.scss
-npm run quartz -- build --serve --directory ../content --baseDir /personal_blog
-```
